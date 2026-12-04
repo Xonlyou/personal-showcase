@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>郭烺 · 个人风采综合展示系统</title>
+<style>
+:root{
+  --primary:#0A59F7; --primary-light:#4B8CFA; --primary-soft:#EAF1FF;
+  --bg:#F1F3F6; --card:#FFFFFF; --text:#17181A; --sub:#7B818C; --divider:#EBEEF2;
+  --shadow:0 6px 18px rgba(0,0,0,.08);
+}
+html[data-theme="dark"]{
+  --primary:#4B8CFA; --primary-light:#78A9FF; --primary-soft:#1E2E4D;
+  --bg:#0D0E10; --card:#1B1D21; --text:#F2F4F7; --sub:#9AA1AC; --divider:#2A2D33;
+  --shadow:0 6px 18px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  transition:background .3s,color .3s}
+.app{max-width:430px;margin:0 auto;min-height:100vh;padding:12px 16px 84px;position:relative}
+@media (min-width:760px){.app{box-shadow:0 0 0 1px rgba(0,0,0,.06),0 20px 60px rgba(0,0,0,.12)}}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px;transition:background .3s}
+.card-head{display:flex;align-items:center;margin-bottom:12px}
+.bar{width:4px;height:16px;border-radius:2px;background:var(--primary);flex:0 0 auto}
+.card-title{font-size:16px;font-weight:600;margin-left:8px}
+.card-sub{margin-left:auto;font-size:12px;color:var(--sub);letter-spacing:.4px}
+.hero{border-radius:18px;padding:22px 20px;margin-bottom:12px;color:#fff;
+  background:linear-gradient(135deg,var(--primary) 0%,#5B9BFF 100%);
+  display:flex;align-items:flex-start;justify-content:space-between}
+.hero-name{font-size:26px;font-weight:700;line-height:1.2}
+.hero-slogan{font-size:14px;color:#E4EEFF;margin-top:6px}
+.theme-btn{flex:0 0 auto;font-size:11px;padding:6px 10px;border-radius:12px;white-space:nowrap;
+  background:rgba(255,255,255,.22);color:#fff;cursor:pointer;border:1px solid rgba(255,255,255,.25)}
+.banner{position:relative;height:196px;border-radius:18px;overflow:hidden;margin-bottom:12px;background:#000}
+.banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s}
+.banner img.on{opacity:1}
+.banner-cap{position:absolute;left:0;right:0;bottom:0;padding:14px;color:#fff;
+  background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.6));z-index:2}
+.banner-cap h3{margin:0;font-size:14px;font-weight:600}
+.banner-cap p{margin:2px 0 0;font-size:11px;color:#D9E4F5}
+.dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:6px;z-index:3}
+.dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.45);cursor:pointer}
+.dot.on{background:#fff;width:14px;border-radius:3px}
+.idcard{display:flex;gap:14px;align-items:flex-start}
+.idcard img{width:86px;height:112px;object-fit:cover;border-radius:12px;border:1px solid var(--divider);flex:0 0 auto}
+.idcard-info{flex:1;min-width:0}
+.idcard-name{font-size:20px;font-weight:700}
+.idcard-major{font-size:12px;color:var(--sub);margin:4px 0 6px}
+.row{display:flex;align-items:center;padding:5px 0;font-size:13px}
+.row .lb{width:56px;color:var(--sub);font-size:12px;flex:0 0 auto}
+.row .vl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list-row{display:flex;align-items:center;padding:10px 0;font-size:14px}
+.list-row .lb{width:64px;color:var(--sub);font-size:13px;flex:0 0 auto}
+.list-row .vl{flex:1}
+.hr{height:1px;background:var(--divider);border:0;margin:0}
+.slogan-quote{font-size:20px;font-weight:600;line-height:1.5}
+.slogan-sub{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.7}
+.stats{display:flex;justify-content:space-around;align-items:center}
+.stat{text-align:center;flex:1}
+.stat b{font-size:20px;color:var(--primary)}
+.stat i{font-size:10px;color:var(--sub);font-style:normal;margin-left:2px}
+.stat span{display:block;font-size:10px;color:var(--sub);margin-top:4px}
+.vline{width:1px;height:28px;background:var(--divider)}
+.page{display:none;animation:pageIn .3s ease both}
+.page.on{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page-title{font-size:26px;font-weight:700;margin:4px 0 2px}
+.page-desc{font-size:12px;color:var(--sub);margin-bottom:12px}
+.intro{font-size:14px;line-height:1.75;white-space:pre-line}
+.intro.clamp{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.more{display:inline-block;margin-top:10px;font-size:12px;color:var(--primary);cursor:pointer;user-select:none}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:12px;color:var(--primary);background:var(--primary-soft);padding:7px 12px;border-radius:10px}
+.self-eval{margin-top:12px;padding-top:12px;border-top:1px solid var(--divider);display:flex;font-size:12px;line-height:1.7}
+.self-eval .lb{color:var(--sub);flex:0 0 auto;margin-right:4px}
+.portrait-box{display:flex;gap:14px;align-items:flex-start}
+.portrait-box img{width:104px;height:138px;object-fit:cover;border-radius:12px;border:1px solid var(--divider);cursor:zoom-in}
+.portrait-info{flex:1}
+.portrait-info h4{margin:0;font-size:14px}
+.portrait-info p{margin:6px 0 0;font-size:11px;color:var(--sub);line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (min-width:600px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.ph{background:var(--card);border-radius:12px;overflow:hidden;cursor:zoom-in;box-shadow:var(--shadow)}
+.ph img{width:100%;height:150px;object-fit:cover;display:block}
+.ph .cap{padding:8px 10px 10px}
+.ph .t{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph .d{font-size:10px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skill{padding:10px 0 12px}
+.skill-top{display:flex;align-items:center;font-size:14px}
+.skill-top .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skill-top .gd{font-size:10px;color:var(--primary);background:var(--primary-soft);padding:2px 8px;border-radius:8px;margin-left:8px}
+.skill-top .pc{font-size:12px;color:var(--sub);width:38px;text-align:right}
+.track{height:8px;border-radius:4px;background:var(--primary-soft);margin:8px 0 6px;overflow:hidden}
+.fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--primary),var(--primary-light))}
+.skill .nt{font-size:10px;color:var(--sub)}
+.course{padding:10px 0 14px;border-bottom:1px solid var(--divider)}
+.course:last-child{border-bottom:0}
+.course-top{display:flex;align-items:baseline}
+.course-top h4{margin:0;font-size:14px;font-weight:600;flex:1}
+.course-top span{font-size:10px;color:var(--sub)}
+.course p{margin:8px 0 0;font-size:12px;color:var(--sub);line-height:1.7}
+.plan{display:flex;gap:10px;padding-bottom:16px}
+.plan:last-child{padding-bottom:0}
+.plan .dotv{width:9px;height:9px;border-radius:50%;background:var(--primary);margin-top:4px;flex:0 0 auto}
+.plan .body{flex:1}
+.plan-top{display:flex;align-items:center;gap:8px}
+.plan-top .st{font-size:10px;color:var(--primary);background:var(--primary-soft);padding:2px 8px;border-radius:8px}
+.plan-top h4{margin:0;font-size:14px;font-weight:500}
+.plan p{margin:6px 0 0;font-size:12px;color:var(--sub);line-height:1.7}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:var(--card);
+  box-shadow:0 -4px 16px rgba(0,0,0,.06);max-width:430px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom)}
+.tab{flex:1;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;border-top:3px solid transparent}
+.tab .ind{width:6px;height:3px;border-radius:2px;background:transparent;margin-bottom:8px;transition:.25s}
+.tab span{font-size:12px;color:var(--sub);transition:.2s}
+.tab.on .ind{width:20px;background:var(--primary)}
+.tab.on span{color:var(--primary);font-weight:600;font-size:14px}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:50;display:none;
+  flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.viewer.show{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.viewer img{max-width:100%;max-height:64vh;object-fit:contain;transition:transform .25s;cursor:zoom-in}
+.viewer img.zoom{transform:scale(1.7)}
+.viewer .cap{color:#E6E8EC;font-size:12px;text-align:center;margin-top:14px;max-width:90%}
+.viewer .tip{color:#99A0AA;font-size:10px;margin-top:6px}
+.dialog-mask{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:60;display:none;align-items:center;justify-content:center;padding:24px}
+.dialog-mask.show{display:flex;animation:fadeIn .2s ease}
+.dialog{background:var(--card);border-radius:20px;padding:20px;max-width:330px;width:100%;animation:dlgIn .25s ease}
+@keyframes dlgIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.dialog h3{margin:0 0 10px;font-size:17px;text-align:center}
+.dialog p{margin:0;font-size:13px;line-height:1.75;color:var(--sub);white-space:pre-line}
+.dialog .ok{margin-top:18px;height:40px;line-height:40px;text-align:center;border-radius:12px;
+  background:var(--primary);color:#fff;font-size:14px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);
+  background:rgba(0,0,0,.8);color:#fff;font-size:12px;padding:9px 14px;border-radius:10px;
+  opacity:0;pointer-events:none;transition:.25s;z-index:70;max-width:80%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.foot{font-size:10px;color:var(--sub);text-align:center;margin:16px 0 8px;line-height:1.7}
+.btn-main{height:44px;line-height:44px;text-align:center;border-radius:14px;background:var(--primary);
+  color:#fff;font-size:14px;cursor:pointer;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ========== 视图 1：首页 ========== -->
+  <section class="page on" data-page="home">
+    <div class="hero">
+      <div>
+        <div class="hero-name">郭烺</div>
+        <div class="hero-slogan">Let‘s gogo</div>
+      </div>
+      <div class="theme-btn" onclick="toggleTheme()">深色模式</div>
+    </div>
+
+    <div class="banner">
+      <img src="assets/life1.jpg" class="on" alt="图书馆的午后">
+      <img src="assets/life2.jpg" alt="社团招新">
+      <img src="assets/life3.jpg" alt="运动场的黄昏">
+      <div class="banner-cap"><h3 id="bTitle">归途的云</h3><p id="bSub">回宿舍的路上，抬头撞见一整片晚霞</p></div>
+      <div class="dots">
+        <div class="dot on" onclick="goSlide(0)"></div>
+        <div class="dot" onclick="goSlide(1)"></div>
+        <div class="dot" onclick="goSlide(2)"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">个人名片</div><div class="card-sub">PERSONAL CARD</div></div>
+      <div class="idcard">
+        <img src="assets/portrait.jpg" alt="证件照">
+        <div class="idcard-info">
+          <div class="idcard-name">郭烺</div>
+          <div class="idcard-major">信息工程 · 24级信息工程</div>
+          <div class="row"><span class="lb">学　号</span><span class="vl">20240405453</span></div>
+          <div class="row"><span class="lb">身份证</span><span class="vl" id="idMask">520102********1234</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">个人标语</div></div>
+      <div class="slogan-quote">「Let‘s gogo」</div>
+      <div class="slogan-sub">把每一件小事做到极致，就是最好的成长</div>
+    </div>
+  </section>
+
+  <!-- ========== 视图 2：个人资料 ========== -->
+  <section class="page" data-page="profile">
+    <h1 class="page-title">个人资料</h1>
+    <div class="page-desc">学籍 · 简介 · 特长</div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">学籍信息</div><div class="card-sub">ACADEMIC</div></div>
+      <div id="eduRows"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">个人简介</div><div class="card-sub">ABOUT ME</div></div>
+      <div class="intro clamp" id="introBox"></div>
+      <div class="more" onclick="toggleIntro()" id="introBtn">展开全文 ↓</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">性格特长</div><div class="card-sub">PERSONALITY</div></div>
+      <div class="tags">
+        <div class="tag">踏实</div><div class="tag">专注</div><div class="tag">有耐心</div>
+        <div class="tag">爱钻研</div><div class="tag">善于复盘</div><div class="tag">团队协作</div>
+      </div>
+      <div class="self-eval">
+        <span class="lb">自评：</span>
+        <span>做事偏慢但稳，习惯把任务拆小、逐条推进；不太擅长临场即兴表达，但准备好的内容能讲清楚。</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">联系方式</div><div class="card-sub">CONTACT</div></div>
+      <div class="row"><span class="lb">邮箱</span><span class="vl">3522707991@qq.com</span></div>
+      <div class="row"><span class="lb">GitHub</span><span class="vl">暂未开通</span></div>
+      <div class="row"><span class="lb">所在城市</span><span class="vl">铜仁市</span></div>
+    </div>
+  </section>
+
+  <!-- ========== 视图 3：风采相册 ========== -->
+  <section class="page" data-page="album">
+    <h1 class="page-title">风采相册</h1>
+    <div class="page-desc">郭烺 · 证件照与生活记录</div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">标准证件照</div><div class="card-sub">ID PHOTO</div></div>
+      <div class="portrait-box">
+        <img src="assets/portrait.jpg" onclick="openViewer('assets/portrait.jpg','标准证件照 · 免冠正装')" alt="证件照">
+        <div class="portrait-info">
+          <h4>免冠 · 正装 · 白底</h4>
+          <p>摄于 2026 年 · 铜仁学院</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">生活照</div><div class="card-sub">共 6 张</div></div>
+      <div class="grid">
+        <div class="ph" onclick="openViewer('assets/life1.jpg','归途的云 · 回宿舍的路上，抬头撞见一整片晚霞')"><img src="assets/life1.jpg" alt="归途的云"><div class="cap"><div class="t">归途的云</div><div class="d">回宿舍的路上，抬头撞见一整片晚霞</div></div></div>
+        <div class="ph" onclick="openViewer('assets/life2.jpg','上课途中 · 正午的日头把路面晒得发白')"><img src="assets/life2.jpg" alt="上课途中"><div class="cap"><div class="t">上课途中</div><div class="d">正午的日头把路面晒得发白</div></div></div>
+        <div class="ph" onclick="openViewer('assets/life3.jpg','运动后的犒赏 · 面馆的一碗拌面')"><img src="assets/life3.jpg" alt="运动后的犒赏"><div class="cap"><div class="t">运动后的犒赏</div><div class="d">面馆的一碗拌面</div></div></div>
+        <div class="ph" onclick="openViewer('assets/life4.jpg','周末的力量课 · 健身房下午的阳光，把地板切成一条条')"><img src="assets/life4.jpg" alt="周末的力量课"><div class="cap"><div class="t">周末的力量课</div><div class="d">健身房下午的阳光，把地板切成一条条</div></div></div>
+        <div class="ph" onclick="openViewer('assets/life5.jpg','路上偶遇的小猫 · 蹲下来它也不躲，抬头看了我一眼')"><img src="assets/life5.jpg" alt="路上偶遇的小猫"><div class="cap"><div class="t">路上偶遇的小猫</div><div class="d">蹲下来它也不躲，抬头看了我一眼</div></div></div>
+        <div class="ph" onclick="openViewer('assets/life6.jpg','学校的天 · 蓝得干净，抬头就是整片天')"><img src="assets/life6.jpg" alt="学校的天"><div class="cap"><div class="t">学校的天</div><div class="d">蓝得干净，抬头就是整片天</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 视图 4：学习规划 ========== -->
+  <section class="page" data-page="plan">
+    <h1 class="page-title">学习规划</h1>
+    <div class="page-desc">课程心得 · 技能掌握 · 未来方向</div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">课程心得</div><div class="card-sub">COURSE REVIEW</div></div>
+      <div id="courseList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">技能掌握</div><div class="card-sub">SKILLS</div></div>
+      <div id="skillList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">未来学习规划</div><div class="card-sub">PLAN</div></div>
+      <div id="planList"></div>
+    </div>
+
+    <div class="btn-main" onclick="openDialog()">查看阶段小结</div>
+    <div class="foot">本页面内容与鸿蒙 APP《个人风采》完全同源<br>同一套数据、同一套版式，用于课程的公网部署验收</div>
+  </section>
+
+  <nav class="tabbar">
+    <div class="tab on" data-tab="home" onclick="switchTab('home')"><div class="ind"></div><span>首页</span></div>
+    <div class="tab" data-tab="profile" onclick="switchTab('profile')"><div class="ind"></div><span>个人资料</span></div>
+    <div class="tab" data-tab="album" onclick="switchTab('album')"><div class="ind"></div><span>风采相册</span></div>
+    <div class="tab" data-tab="plan" onclick="switchTab('plan')"><div class="ind"></div><span>学习规划</span></div>
+  </nav>
+</div>
+
+<div class="viewer" id="viewer" onclick="closeViewer()">
+  <img id="viewerImg" src="assets/portrait.jpg" alt="" onclick="event.stopPropagation();this.classList.toggle('zoom')">
+  <div class="cap" id="viewerCap"></div>
+  <div class="tip">点击图片放大 · 点击空白关闭</div>
+</div>
+
+<div class="dialog-mask" id="dialogMask">
+  <div class="dialog">
+    <h3>阶段小结</h3>
+    <p id="dialogText"></p>
+    <div class="ok" onclick="closeDialog()">知道了</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var DATA = {
+  intro: '我来自贵州毕节，目前就读于铜仁学院物电院信息工程专业。性格上偏安静但不怕生，习惯先把事情想清楚再动手，遇到问题喜欢拆成小步骤逐个解决。\n\n兴趣主要有两件事：一是敲代码，从 C 语言入门，做过单片机和课设项目，现在在学 ArkTS 与鸿蒙开发；二是拍照，喜欢用镜头记录校园里那些容易被忽略的角落。\n\n我希望自己成为一个“能把想法真正做出来”的人，而不只是停留在课堂作业层面。这次个人风采展示系统，就是我把设计、编码、部署完整走一遍的一次尝试。',
+  eduRows: [
+    ['学校','铜仁学院'], ['学院','物电院'], ['专业','信息工程'],
+    ['年级','24级'], ['班级','24级信息工程'], ['学号','20240405453']
+  ],
+  courses: [
+    { course:'移动应用开发（HarmonyOS）', teacher:'专业课',
+      insight:'从“能跑起来”到“跑得好看”，这门课让我第一次意识到：页面不是堆控件，而是先想清楚信息层级，再决定用什么容器。ArkTS 的声明式写法写惯了会上瘾。' },
+    { course:'数据结构与算法', teacher:'专业课',
+      insight:'以前写代码只求能过，学了复杂度分析之后会主动想“这层循环能不能去掉”。刷题的过程很枯燥，但把一道题从暴力解法优化到 O(n)，那种成就感很实在。' },
+    { course:'计算机网络', teacher:'专业课',
+      insight:'抓包看到自己发的请求在链路上一跳一跳走完，比背分层模型有意思得多。也让我在做项目时开始关注接口耗时和资源体积。' }
+  ],
+  skills: [
+    { name:'ArkTS / 鸿蒙应用开发', level:78, grade:'熟练', note:'能独立完成声明式 UI 页面与组件封装' },
+    { name:'C / 单片机开发', level:65, grade:'掌握', note:'51、STM32 基础外设与串口通信' },
+    { name:'UI 设计与排版', level:70, grade:'掌握', note:'熟悉配色、栅格与移动端适配规范' },
+    { name:'Git / 工程化协作', level:60, grade:'入门', note:'分支管理、提交规范与代码评审' }
+  ],
+  plans: [
+    { stage:'本学期', title:'把鸿蒙开发做扎实',
+      detail:'完成 3 个可运行的完整应用，重点练组件封装、状态管理和多设备适配，不再停留在“照着教程抄一遍”的阶段。' },
+    { stage:'一年内', title:'补齐工程能力',
+      detail:'系统学习 Git 协作、接口联调与自动化测试，参与一次真实的小型团队项目，把“写完”变成“交付”。' },
+    { stage:'毕业前', title:'明确方向并积累作品',
+      detail:'在移动端开发与嵌入式之间选定主攻方向，沉淀一份能讲清楚“我做了什么、为什么这么做”的作品集。' }
+  ]
+};
+
+function esc(s){ return String(s).replace(/</g,'&lt;'); }
+
+function renderAll(){
+  document.getElementById('introBox').textContent = DATA.intro;
+
+  var e='';
+  DATA.eduRows.forEach(function(r,i){
+    e += '<div class="list-row"><span class="lb">'+esc(r[0])+'</span><span class="vl">'+esc(r[1])+'</span></div>';
+    if(i < DATA.eduRows.length-1) e += '<hr class="hr">';
+  });
+  document.getElementById('eduRows').innerHTML = e;
+
+  var c='';
+  DATA.courses.forEach(function(o){
+    c += '<div class="course"><div class="course-top"><h4>'+esc(o.course)+'</h4><span>'+esc(o.teacher)+'</span></div><p>'+esc(o.insight)+'</p></div>';
+  });
+  document.getElementById('courseList').innerHTML = c;
+
+  var s='';
+  DATA.skills.forEach(function(o){
+    s += '<div class="skill"><div class="skill-top"><span class="nm">'+esc(o.name)+'</span><span class="gd">'+esc(o.grade)+'</span><span class="pc">'+o.level+'%</span></div><div class="track"><div class="fill" style="width:'+o.level+'%"></div></div><div class="nt">'+esc(o.note)+'</div></div>';
+  });
+  document.getElementById('skillList').innerHTML = s;
+
+  var p='';
+  DATA.plans.forEach(function(o){
+    p += '<div class="plan"><div class="dotv"></div><div class="body"><div class="plan-top"><span class="st">'+esc(o.stage)+'</span><h4>'+esc(o.title)+'</h4></div><p>'+esc(o.detail)+'</p></div></div>';
+  });
+  document.getElementById('planList').innerHTML = p;
+}
+
+function switchTab(name){
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.toggle('on', p.dataset.page === name); });
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.toggle('on', t.dataset.tab === name); });
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+function toggleTheme(){
+  var h=document.documentElement, dark = h.getAttribute('data-theme')==='dark';
+  h.setAttribute('data-theme', dark?'light':'dark');
+  document.querySelector('.theme-btn').textContent = dark?'深色模式':'浅色模式';
+}
+var slideIdx=0, slideTimer=null, slides=[];
+var caps=[
+  ['归途的云','回宿舍的路上，抬头撞见一整片晚霞'],
+  ['上课途中','正午的日头把路面晒得发白'],
+  ['运动后的犒赏','面馆的一碗拌面']
+];
+function initCarousel(){
+  slides = document.querySelectorAll('.banner img');
+  slideTimer = setInterval(function(){ goSlide((slideIdx+1)%slides.length); }, 3500);
+}
+function goSlide(i){
+  slides.forEach(function(img,k){ img.classList.toggle('on', k===i); });
+  document.querySelectorAll('.dot').forEach(function(d,k){ d.classList.toggle('on', k===i); });
+  document.getElementById('bTitle').textContent = caps[i][0];
+  document.getElementById('bSub').textContent = caps[i][1];
+  slideIdx=i;
+  clearInterval(slideTimer);
+  slideTimer=setInterval(function(){ goSlide((slideIdx+1)%slides.length); }, 3500);
+}
+function toggleIntro(){
+  var box=document.getElementById('introBox'), btn=document.getElementById('introBtn');
+  var collapsed = box.classList.toggle('clamp');
+  btn.textContent = collapsed ? '展开全文 ↓' : '收起 ↑';
+}
+function openViewer(src, cap){
+  document.getElementById('viewerImg').src = src;
+  document.getElementById('viewerImg').classList.remove('zoom');
+  document.getElementById('viewerCap').textContent = cap;
+  document.getElementById('viewer').classList.add('show');
+  toast('点击图片放大，点击空白关闭');
+}
+function closeViewer(){ document.getElementById('viewer').classList.remove('show'); }
+function openDialog(){
+  document.getElementById('dialogText').textContent =
+    '当前已完成 3 门课程的项目实践，4 项技能进入“能独立完成”阶段。\n\n下一阶段重点：把组件封装与状态管理用熟，并补上接口联调和自动化测试。';
+  document.getElementById('dialogMask').classList.add('show');
+}
+function closeDialog(){ document.getElementById('dialogMask').classList.remove('show'); }
+var toastTimer=null;
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ el.classList.remove('show'); },2200);
+}
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape'){ closeViewer(); closeDialog(); }
+});
+
+renderAll();
+initCarousel();
+</script>
+</body>
+</html>
