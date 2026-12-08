@@ -57,6 +57,18 @@ body{margin:0;background:var(--bg);color:var(--text);
 .hr{height:1px;background:var(--divider);border:0;margin:0}
 .slogan-quote{font-size:20px;font-weight:600;line-height:1.5}
 .slogan-sub{font-size:12px;color:var(--sub);margin-top:8px;line-height:1.7}
+.todo-item{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;user-select:none}
+.cb{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--divider);flex:0 0 auto;
+  position:relative;transition:background .2s,border-color .2s}
+.cb.on{background:var(--primary);border-color:var(--primary)}
+.cb.on::after{content:'';position:absolute;left:5.5px;top:2px;width:5px;height:9px;
+  border:2px solid #fff;border-top:0;border-left:0;transform:rotate(45deg)}
+.tt{font-size:14px;color:var(--text);flex:1;transition:color .2s}
+.todo-item.on .tt{color:var(--sub);text-decoration:line-through}
+.todo-progress{height:6px;border-radius:3px;background:var(--primary-soft);margin-top:12px;overflow:hidden}
+.todo-progress i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--primary-light));
+  width:0;transition:width .3s}
+.todo-count{font-size:11px;color:var(--sub);margin-top:8px}
 .stats{display:flex;justify-content:space-around;align-items:center}
 .stat{text-align:center;flex:1}
 .stat b{font-size:20px;color:var(--primary)}
@@ -81,7 +93,6 @@ body{margin:0;background:var(--bg);color:var(--text);
 .portrait-info h4{margin:0;font-size:14px}
 .portrait-info p{margin:6px 0 0;font-size:11px;color:var(--sub);line-height:1.6}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (min-width:600px){.grid{grid-template-columns:1fr 1fr 1fr}}
 .ph{background:var(--card);border-radius:12px;overflow:hidden;cursor:zoom-in;box-shadow:var(--shadow)}
 .ph img{width:100%;height:150px;object-fit:cover;display:block}
 .ph .cap{padding:8px 10px 10px}
@@ -141,78 +152,10 @@ body{margin:0;background:var(--bg);color:var(--text);
 .btn-main{height:44px;line-height:44px;text-align:center;border-radius:14px;background:var(--primary);
   color:#fff;font-size:14px;cursor:pointer;margin-top:12px}
 
-/* ============ 响应式 1：手机（默认样式，0 ~ 599px）============
-   单列铺满、底部横向 Tab，就是现在的样子，不用改 */
-
-/* ============ 响应式 2：平板 / 竖屏大屏（600 ~ 899px）============ */
-@media (min-width:600px) and (max-width:899px){
-  .app{max-width:640px;padding:20px 24px 96px}
-  .tabbar{max-width:640px}
-}
-
-/* ============ 响应式 3：电脑宽屏（≥ 900px）============
-   Tab 变左侧竖排导航，页面改成多列网格 */
-@media (min-width:900px){
-  .app{display:grid;grid-template-columns:228px minmax(0,1fr);gap:26px;
-    max-width:1200px;padding:26px;align-items:start;align-content:start}
-
-  /* 底部 Tab → 左侧竖排导航 */
-  .tabbar{grid-column:1;grid-row:1;align-self:start;position:sticky;top:26px;
-    left:auto;right:auto;bottom:auto;max-width:none;margin:0;
-    flex-direction:column;padding:12px 10px;border-radius:18px;
-    box-shadow:var(--shadow);background:var(--card)}
-  .tabbar::before{content:'郭烺 · 个人风采';display:block;width:100%;
-    font-size:13px;font-weight:700;color:var(--text);
-    padding:6px 14px 12px;margin-bottom:4px;letter-spacing:.5px;
-    border-bottom:1px solid var(--divider)}
-  .tab{height:auto;flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;
-    padding:13px 14px;border-top:0;border-radius:12px;margin-bottom:4px;transition:background .2s}
-  .tab:last-child{margin-bottom:0}
-  .tab:hover{background:var(--primary-soft)}
-  .tab .ind{width:6px;height:6px;border-radius:50%;background:var(--divider);margin:0}
-  .tab span{font-size:14px;color:var(--text)}
-  .tab.on{background:var(--primary-soft)}
-  .tab.on .ind{width:6px;height:6px;border-radius:50%;background:var(--primary)}
-  .tab.on span{color:var(--primary);font-size:14px;font-weight:600}
-
-  /* 页面容器改成网格 */
-  .page.on{display:grid;gap:16px;align-items:start}
-  .page.on > .card,.page.on > .hero,.page.on > .banner{margin-bottom:0}
-  .page-title{font-size:28px;margin:0 0 2px}
-  .page-desc{margin-bottom:0}
-
-  /* 首页：左边大图轮播，右边两张卡片 */
-  section[data-page="home"]{grid-template-columns:1.3fr minmax(0,1fr)}
-  section[data-page="home"] > .hero{grid-column:1/-1}
-  section[data-page="home"] > .banner{grid-column:1;grid-row:2 / span 2;
-    height:auto;min-height:330px}
-  .hero-name{font-size:30px}
-
-  /* 个人资料：两列并排（学籍 / 简介 · 性格 / 联系） */
-  section[data-page="profile"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  section[data-page="profile"] > .page-title,
-  section[data-page="profile"] > .page-desc{grid-column:1/-1}
-
-  /* 风采相册：证件照左窄列，生活照右宽列 */
-  section[data-page="album"]{grid-template-columns:minmax(0,300px) minmax(0,1fr)}
-  section[data-page="album"] > .page-title,
-  section[data-page="album"] > .page-desc{grid-column:1/-1}
-  .portrait-box{flex-direction:column}
-  .portrait-box img{width:100%;height:auto;aspect-ratio:3/4}
-  .portrait-info{margin-top:12px}
-  section[data-page="album"] .grid{grid-template-columns:1fr 1fr}
-  .ph img{height:210px}
-
-  /* 学习规划：两列并排，规划时间轴独占一行 */
-  section[data-page="plan"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  section[data-page="plan"] > .page-title,
-  section[data-page="plan"] > .page-desc{grid-column:1/-1}
-  section[data-page="plan"] > .card:nth-child(5){grid-column:1/-1}
-  section[data-page="plan"] > .btn-main,
-  section[data-page="plan"] > .foot{grid-column:1/-1}
-
-  .toast{bottom:40px}
-  .viewer img{max-height:78vh}
+/* ============ 固定手机版式 ============
+   不管用什么屏幕打开，都是这一竖条的手机界面，不随窗口宽度变形 */
+@media (min-width:760px){
+  .app{box-shadow:0 0 0 1px rgba(0,0,0,.06),0 20px 60px rgba(0,0,0,.12)}
 }
 </style>
 </head>
@@ -258,6 +201,13 @@ body{margin:0;background:var(--bg);color:var(--text);
       <div class="card-head"><div class="bar"></div><div class="card-title">个人标语</div></div>
       <div class="slogan-quote">「Let‘s gogo」</div>
       <div class="slogan-sub">把每一件小事做到极致，就是最好的成长</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">今日待办</div><div class="card-sub">TODAY</div></div>
+      <div id="todoList"></div>
+      <div class="todo-progress"><i id="todoFill"></i></div>
+      <div class="todo-count" id="todoCount">已完成 0 / 4</div>
     </div>
   </section>
 
@@ -402,10 +352,49 @@ var DATA = {
       detail:'系统学习 Git 协作、接口联调与自动化测试，参与一次真实的小型团队项目，把“写完”变成“交付”。' },
     { stage:'毕业前', title:'明确方向并积累作品',
       detail:'在移动端开发与嵌入式之间选定主攻方向，沉淀一份能讲清楚“我做了什么、为什么这么做”的作品集。' }
+  ],
+  todos: [
+    '早起一杯水，拉伸十分钟',
+    '背 20 个单词',
+    '运动一个小时',
+    '12点前睡觉'
   ]
 };
 
 function esc(s){ return String(s).replace(/</g,'&lt;'); }
+
+/* ---------- 今日待办：勾选状态存在本机浏览器里，刷新不丢 ---------- */
+var TODO_KEY = 'todo-state-v1';
+var todoState = (function(){
+  try{
+    var raw = localStorage.getItem(TODO_KEY);
+    if(raw){
+      var a = JSON.parse(raw);
+      if(a && a.length === DATA.todos.length) return a;
+    }
+  }catch(e){}
+  return DATA.todos.map(function(){ return false; });
+})();
+
+function renderTodos(){
+  var h = '';
+  DATA.todos.forEach(function(t, i){
+    var on = todoState[i] ? ' on' : '';
+    h += '<div class="todo-item'+on+'" onclick="toggleTodo('+i+')">'
+       + '<span class="cb'+on+'"></span>'
+       + '<span class="tt">'+esc(t)+'</span></div>';
+  });
+  document.getElementById('todoList').innerHTML = h;
+  var done = todoState.filter(Boolean).length;
+  document.getElementById('todoFill').style.width = (done / DATA.todos.length * 100) + '%';
+  document.getElementById('todoCount').textContent = '已完成 ' + done + ' / ' + DATA.todos.length;
+}
+
+function toggleTodo(i){
+  todoState[i] = !todoState[i];
+  try{ localStorage.setItem(TODO_KEY, JSON.stringify(todoState)); }catch(e){}
+  renderTodos();
+}
 
 function renderAll(){
   document.getElementById('introBox').textContent = DATA.intro;
@@ -496,6 +485,7 @@ document.addEventListener('keydown', function(e){
 });
 
 renderAll();
+renderTodos();
 initCarousel();
 </script>
 </body>
