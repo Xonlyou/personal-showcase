@@ -69,11 +69,6 @@ body{margin:0;background:var(--bg);color:var(--text);
 .todo-progress i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--primary-light));
   width:0;transition:width .3s}
 .todo-count{font-size:11px;color:var(--sub);margin-top:8px}
-.id-input{width:100%;height:42px;line-height:42px;border:1px solid var(--divider);border-radius:10px;
-  background:var(--primary-soft);color:var(--text);font-size:14px;padding:0 12px;outline:none;
-  margin-bottom:6px;font-family:inherit;letter-spacing:.6px;transition:border-color .2s}
-.id-input:focus{border-color:var(--primary)}
-.id-hint{font-size:10px;color:var(--sub);margin-top:8px}
 .stats{display:flex;justify-content:space-around;align-items:center}
 .stat{text-align:center;flex:1}
 .stat b{font-size:20px;color:var(--primary)}
@@ -92,6 +87,29 @@ body{margin:0;background:var(--bg);color:var(--text);
 .tag{font-size:12px;color:var(--primary);background:var(--primary-soft);padding:7px 12px;border-radius:10px}
 .self-eval{margin-top:12px;padding-top:12px;border-top:1px solid var(--divider);display:flex;font-size:12px;line-height:1.7}
 .self-eval .lb{color:var(--sub);flex:0 0 auto;margin-right:4px}
+.id-input{width:100%;height:42px;line-height:42px;border:1px solid var(--divider);border-radius:10px;
+  background:var(--primary-soft);color:var(--text);font-size:14px;padding:0 12px;outline:none;
+  margin-bottom:6px;font-family:inherit;letter-spacing:.6px;transition:border-color .2s;box-sizing:border-box}
+.id-input:focus{border-color:var(--primary)}
+.id-hint{font-size:10px;color:var(--sub);margin-top:8px}
+.peer{margin-top:12px;padding-top:12px;border-top:1px solid var(--divider)}
+.peer-input{display:flex;gap:8px}
+.peer-input input{flex:1;min-width:0;height:38px;border:1px solid var(--divider);border-radius:10px;
+  background:var(--primary-soft);color:var(--text);font-size:12px;padding:0 12px;outline:none;
+  font-family:inherit;transition:border-color .2s;box-sizing:border-box}
+.peer-input input:focus{border-color:var(--primary)}
+.peer-input button{height:38px;padding:0 16px;border:0;border-radius:10px;background:var(--primary);
+  color:#fff;font-size:12px;cursor:pointer;font-family:inherit;flex:0 0 auto}
+.peer-input button:active{opacity:.85}
+.peer-list{list-style:none;margin:0;padding:0}
+.peer-list li{display:flex;align-items:flex-start;gap:8px;font-size:12px;line-height:1.7;
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--divider)}
+.peer-list li b{color:var(--primary);font-weight:500;flex:0 0 auto;width:52px}
+.peer-list li span{flex:1;color:var(--text);word-break:break-word}
+.peer-del{flex:0 0 auto;color:var(--sub);font-size:10px;cursor:pointer;padding:0 0 0 6px;
+  background:none;border:0;font-family:inherit;line-height:1.7}
+.peer-del:hover{color:var(--primary)}
+.peer-empty{font-size:10px;color:var(--sub);margin-top:10px}
 .portrait-box{display:flex;gap:14px;align-items:flex-start}
 .portrait-box img{width:104px;height:138px;object-fit:cover;border-radius:12px;border:1px solid var(--divider);cursor:zoom-in}
 .portrait-info{flex:1}
@@ -204,7 +222,7 @@ body{margin:0;background:var(--bg);color:var(--text);
 
     <div class="card">
       <div class="card-head"><div class="bar"></div><div class="card-title">身份证信息</div><div class="card-sub">ID CARD</div></div>
-      <input class="id-input" id="idInput" maxlength="18" placeholder="请输入 18 位身份证号" autocomplete="off">
+      <input class="id-input" id="idInput" type="text" maxlength="18" placeholder="输入 18 位身份证号" inputmode="numeric">
       <div class="row"><span class="lb">出生日期</span><span class="vl" id="idBirth">—</span></div>
       <div class="row"><span class="lb">性别</span><span class="vl" id="idGender">—</span></div>
       <div class="row"><span class="lb">归属地</span><span class="vl" id="idRegion">—</span></div>
@@ -250,6 +268,13 @@ body{margin:0;background:var(--bg);color:var(--text);
       <div class="self-eval">
         <span class="lb">自评：</span>
         <span>做事偏慢但稳，习惯把任务拆小、逐条推进；不太擅长临场即兴表达，但准备好的内容能讲清楚。</span>
+      </div>
+      <div class="peer">
+        <div class="peer-input">
+          <input id="peerInput" type="text" maxlength="40" placeholder="写一句对我的评价…">
+          <button id="peerBtn" type="button" onclick="addPeer()">发布</button>
+        </div>
+        <ul class="peer-list" id="peerList"></ul>
       </div>
     </div>
 
@@ -377,6 +402,101 @@ var DATA = {
 
 function esc(s){ return String(s).replace(/</g,'&lt;'); }
 
+/* ---------- 身份证信息：改号码 → 出生日期/性别/归属地 自动更新 ---------- */
+var ID_NO = '522428200009213239';
+var ID_PROV = {
+  '11':'北京市','12':'天津市','13':'河北省','14':'山西省','15':'内蒙古自治区',
+  '21':'辽宁省','22':'吉林省','23':'黑龙江省','31':'上海市','32':'江苏省',
+  '33':'浙江省','34':'安徽省','35':'福建省','36':'江西省','37':'山东省',
+  '41':'河南省','42':'湖北省','43':'湖南省','44':'广东省','45':'广西壮族自治区',
+  '46':'海南省','50':'重庆市','51':'四川省','52':'贵州省','53':'云南省',
+  '54':'西藏自治区','61':'陕西省','62':'甘肃省','63':'青海省','64':'宁夏回族自治区',
+  '65':'新疆维吾尔自治区','71':'台湾省','81':'香港特别行政区','82':'澳门特别行政区'
+};
+
+function parseId(raw){
+  var s = String(raw || '').trim().toUpperCase();
+  var out = { birth: '—', gender: '—', region: '—' };
+  if(!/^\d{17}[\dX]$/.test(s)) return out;
+  var y = s.substr(6, 4), m = s.substr(10, 2), d = s.substr(12, 2);
+  if(+m >= 1 && +m <= 12 && +d >= 1 && +d <= 31) out.birth = y + '-' + m + '-' + d;
+  out.gender = (+s.charAt(16)) % 2 === 1 ? '男' : '女';
+  out.region = ID_PROV[s.substr(0, 2)] || '—';
+  return out;
+}
+
+function applyId(raw){
+  var i = parseId(raw);
+  document.getElementById('idBirth').textContent = i.birth;
+  document.getElementById('idGender').textContent = i.gender;
+  document.getElementById('idRegion').textContent = i.region;
+  document.getElementById('idMask').textContent = String(raw || '').trim() || '—';
+}
+
+function initId(){
+  var box = document.getElementById('idInput');
+  if(!box) return;
+  box.value = ID_NO;
+  applyId(ID_NO);
+  box.addEventListener('input', function(){
+    var v = box.value.replace(/[^0-9xX]/g, '').slice(0, 18);
+    if(v !== box.value) box.value = v;
+    applyId(v);
+  });
+}
+
+/* ---------- 他评：发布 / 删除，状态存在本机浏览器 ---------- */
+var PEER_KEY = 'peer-comments-v1';
+var peerList = [];
+function loadPeer(){
+  try{
+    var raw = localStorage.getItem(PEER_KEY);
+    if(raw){ var a = JSON.parse(raw); if(a instanceof Array){ peerList = a; } }
+  }catch(e){ peerList = []; }
+}
+function savePeer(){
+  try{ localStorage.setItem(PEER_KEY, JSON.stringify(peerList)); }catch(e){}
+}
+function renderPeer(){
+  var ul = document.getElementById('peerList');
+  if(!ul) return;
+  if(peerList.length === 0){
+    ul.innerHTML = '<div class="peer-empty">还没有他评，写第一条吧</div>';
+    return;
+  }
+  ul.innerHTML = peerList.map(function(c,i){
+    return '<li><b>同学 '+(i+1)+'</b><span>'+esc(c.text)+'</span>'+
+           '<button class="peer-del" type="button" onclick="delPeer('+i+')">删除</button></li>';
+  }).join('');
+}
+function addPeer(){
+  var box = document.getElementById('peerInput');
+  if(!box) return;
+  var t = String(box.value || '').trim();
+  if(!t){ toast('先写一句评价吧'); return; }
+  peerList.push({ text: t });
+  savePeer();
+  renderPeer();
+  box.value = '';
+  toast('已发布');
+}
+function delPeer(i){
+  peerList.splice(i, 1);
+  savePeer();
+  renderPeer();
+  toast('已删除');
+}
+function initPeer(){
+  loadPeer();
+  renderPeer();
+  var box = document.getElementById('peerInput');
+  if(box){
+    box.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); addPeer(); }
+    });
+  }
+}
+
 /* ---------- 今日待办：勾选状态存在本机浏览器里，刷新不丢 ---------- */
 var TODO_KEY = 'todo-state-v1';
 var todoState = (function(){
@@ -408,48 +528,6 @@ function toggleTodo(i){
   todoState[i] = !todoState[i];
   try{ localStorage.setItem(TODO_KEY, JSON.stringify(todoState)); }catch(e){}
   renderTodos();
-}
-
-/* ---------- 身份证：只改号码，出生日期 / 性别 / 归属地自动同步 ---------- */
-var ID_NO = '522428200009213239';
-var ID_PROV = {
-  '11':'北京市','12':'天津市','13':'河北省','14':'山西省','15':'内蒙古自治区',
-  '21':'辽宁省','22':'吉林省','23':'黑龙江省',
-  '31':'上海市','32':'江苏省','33':'浙江省','34':'安徽省','35':'福建省','36':'江西省','37':'山东省',
-  '41':'河南省','42':'湖北省','43':'湖南省','44':'广东省','45':'广西壮族自治区','46':'海南省',
-  '50':'重庆市','51':'四川省','52':'贵州省','53':'云南省','54':'西藏自治区',
-  '61':'陕西省','62':'甘肃省','63':'青海省','64':'宁夏回族自治区','65':'新疆维吾尔自治区',
-  '71':'台湾省','81':'香港特别行政区','82':'澳门特别行政区'
-};
-
-function parseId(raw){
-  var s = String(raw || '').trim().toUpperCase();
-  var out = { birth: '—', gender: '—', region: '—' };
-  if(!/^\d{17}[\dX]$/.test(s)) return out;
-  var y = s.substr(6, 4), m = s.substr(10, 2), d = s.substr(12, 2);
-  if(+m >= 1 && +m <= 12 && +d >= 1 && +d <= 31) out.birth = y + '-' + m + '-' + d;
-  out.gender = (+s.charAt(16)) % 2 === 1 ? '男' : '女';
-  out.region = ID_PROV[s.substr(0, 2)] || '—';
-  return out;
-}
-
-function applyId(raw){
-  var i = parseId(raw);
-  document.getElementById('idBirth').textContent = i.birth;
-  document.getElementById('idGender').textContent = i.gender;
-  document.getElementById('idRegion').textContent = i.region;
-  document.getElementById('idMask').textContent = String(raw || '').trim() || '—';
-}
-
-function initId(){
-  var box = document.getElementById('idInput');
-  box.value = ID_NO;
-  applyId(ID_NO);
-  box.addEventListener('input', function(){
-    var v = box.value.replace(/[^0-9xX]/g, '').slice(0, 18);
-    if(v !== box.value) box.value = v;
-    applyId(v);
-  });
 }
 
 function renderAll(){
@@ -543,6 +621,7 @@ document.addEventListener('keydown', function(e){
 renderAll();
 renderTodos();
 initId();
+initPeer();
 initCarousel();
 </script>
 </body>
