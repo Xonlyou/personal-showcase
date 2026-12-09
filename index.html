@@ -69,6 +69,11 @@ body{margin:0;background:var(--bg);color:var(--text);
 .todo-progress i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--primary),var(--primary-light));
   width:0;transition:width .3s}
 .todo-count{font-size:11px;color:var(--sub);margin-top:8px}
+.id-input{width:100%;height:42px;line-height:42px;border:1px solid var(--divider);border-radius:10px;
+  background:var(--primary-soft);color:var(--text);font-size:14px;padding:0 12px;outline:none;
+  margin-bottom:6px;font-family:inherit;letter-spacing:.6px;transition:border-color .2s}
+.id-input:focus{border-color:var(--primary)}
+.id-hint{font-size:10px;color:var(--sub);margin-top:8px}
 .stats{display:flex;justify-content:space-around;align-items:center}
 .stat{text-align:center;flex:1}
 .stat b{font-size:20px;color:var(--primary)}
@@ -195,6 +200,15 @@ body{margin:0;background:var(--bg);color:var(--text);
           <div class="row"><span class="lb">身份证</span><span class="vl" id="idMask">522428200009213239</span></div>
         </div>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="bar"></div><div class="card-title">身份证信息</div><div class="card-sub">ID CARD</div></div>
+      <input class="id-input" id="idInput" maxlength="18" placeholder="请输入 18 位身份证号" autocomplete="off">
+      <div class="row"><span class="lb">出生日期</span><span class="vl" id="idBirth">—</span></div>
+      <div class="row"><span class="lb">性别</span><span class="vl" id="idGender">—</span></div>
+      <div class="row"><span class="lb">归属地</span><span class="vl" id="idRegion">—</span></div>
+      <div class="id-hint">改上面的号码，下面三项会自动跟着更新</div>
     </div>
 
     <div class="card">
@@ -396,6 +410,48 @@ function toggleTodo(i){
   renderTodos();
 }
 
+/* ---------- 身份证：只改号码，出生日期 / 性别 / 归属地自动同步 ---------- */
+var ID_NO = '522428200009213239';
+var ID_PROV = {
+  '11':'北京市','12':'天津市','13':'河北省','14':'山西省','15':'内蒙古自治区',
+  '21':'辽宁省','22':'吉林省','23':'黑龙江省',
+  '31':'上海市','32':'江苏省','33':'浙江省','34':'安徽省','35':'福建省','36':'江西省','37':'山东省',
+  '41':'河南省','42':'湖北省','43':'湖南省','44':'广东省','45':'广西壮族自治区','46':'海南省',
+  '50':'重庆市','51':'四川省','52':'贵州省','53':'云南省','54':'西藏自治区',
+  '61':'陕西省','62':'甘肃省','63':'青海省','64':'宁夏回族自治区','65':'新疆维吾尔自治区',
+  '71':'台湾省','81':'香港特别行政区','82':'澳门特别行政区'
+};
+
+function parseId(raw){
+  var s = String(raw || '').trim().toUpperCase();
+  var out = { birth: '—', gender: '—', region: '—' };
+  if(!/^\d{17}[\dX]$/.test(s)) return out;
+  var y = s.substr(6, 4), m = s.substr(10, 2), d = s.substr(12, 2);
+  if(+m >= 1 && +m <= 12 && +d >= 1 && +d <= 31) out.birth = y + '-' + m + '-' + d;
+  out.gender = (+s.charAt(16)) % 2 === 1 ? '男' : '女';
+  out.region = ID_PROV[s.substr(0, 2)] || '—';
+  return out;
+}
+
+function applyId(raw){
+  var i = parseId(raw);
+  document.getElementById('idBirth').textContent = i.birth;
+  document.getElementById('idGender').textContent = i.gender;
+  document.getElementById('idRegion').textContent = i.region;
+  document.getElementById('idMask').textContent = String(raw || '').trim() || '—';
+}
+
+function initId(){
+  var box = document.getElementById('idInput');
+  box.value = ID_NO;
+  applyId(ID_NO);
+  box.addEventListener('input', function(){
+    var v = box.value.replace(/[^0-9xX]/g, '').slice(0, 18);
+    if(v !== box.value) box.value = v;
+    applyId(v);
+  });
+}
+
 function renderAll(){
   document.getElementById('introBox').textContent = DATA.intro;
 
@@ -486,6 +542,7 @@ document.addEventListener('keydown', function(e){
 
 renderAll();
 renderTodos();
+initId();
 initCarousel();
 </script>
 </body>
