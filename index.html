@@ -176,49 +176,7 @@ body{margin:0;background:var(--bg);color:var(--text);
 .btn-main{height:44px;line-height:44px;text-align:center;border-radius:14px;background:var(--primary);
   color:#fff;font-size:14px;cursor:pointer;margin-top:12px}
 
-/* ============ 屏幕自适应 ============
-   手机（<600px）  单列满宽，底部 Tab —— 与鸿蒙 APP 布局一致
-   平板（600-999） 内容加宽居中，两侧留白
-   桌面（≥1000）   标题通栏 + 卡片双列，宽屏不再空荡 */
-
-/* ---------- 平板 ---------- */
-@media (min-width:600px){
-  body{background:radial-gradient(900px 420px at 50% -8%, var(--primary-soft) 0%, transparent 68%), var(--bg);
-    background-attachment:fixed}
-  .app{max-width:600px;padding:16px 22px 96px}
-  .tabbar{max-width:600px}
-}
-
-/* ---------- 桌面 ---------- */
-@media (min-width:1000px){
-  body{background:radial-gradient(1400px 620px at 50% -10%, var(--primary-soft) 0%, transparent 70%), var(--bg);
-    background-attachment:fixed}
-  .app{max-width:940px;padding:22px 26px 100px}
-  .tabbar{max-width:940px}
-  .tab{height:64px}
-
-  /* 页面切成两列网格，卡片各自占一列 */
-  .page.on{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-  .page-head,.hero,.banner,.card.wide,.btn-main,.foot{grid-column:1 / -1}
-  .page.on > .hero,.page.on > .banner,.page.on > .card{margin-bottom:0}
-  .page-head,.page-head .page-desc{margin-bottom:0}
-
-  /* 通栏卡片里的照片排三列；证件照略放大 */
-  .grid{grid-template-columns:repeat(3,1fr)}
-  .ph img{height:172px}
-  .portrait-box img{width:132px;height:176px}
-  .idcard img{width:104px;height:136px}
-  /* 证件照通栏后：照片居中放大、说明居中，两侧等宽留白，不留大片空板 */
-  .page[data-page="album"] .portrait-box{width:100%;flex-direction:column;align-items:center;
-    gap:16px;padding:10px 0 6px;text-align:center}
-  .page[data-page="album"] .portrait-box img{width:180px;height:240px}
-  .page[data-page="album"] .portrait-info{flex:none}
-  .page[data-page="album"] .portrait-info h4{font-size:16px;letter-spacing:.5px}
-  .page[data-page="album"] .portrait-info p{margin:8px 0 0;font-size:12px}
-
-  /* 通栏的待办卡：四列两行排布，右侧不留大片空白 */
-  #todoList{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
-}
+/* 全尺寸统一手机竖版：430px 宽居中、单列、底部 Tab（屏幕自适应已于 2026-12-15 关闭） */
 </style>
 </head>
 <body>
